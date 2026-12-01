@@ -20,5 +20,6 @@
   "license": "MIT",
   "icon": ".claude-plugin/icon.png",
   "privacyPolicyUrl": "https://pro.duabby.com/privacy",
-  "termsOfServiceUrl": "https://pro.duabby.com/terms"
+  "termsOfServiceUrl": "https://pro.duabby.com/terms",
+  "repository": "https://github.com/potribsale/duabby-claude-plugins"
 }

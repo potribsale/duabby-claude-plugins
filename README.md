@@ -13,7 +13,7 @@ Ukrainian AI dubbing and text-to-speech from [dUAbby Pro](https://pro.duabby.com
 ## Install
 
 ```
-/plugin marketplace add <marketplace source>
+/plugin marketplace add potribsale/duabby-claude-plugins
 /plugin install duabby-pro@duabby
 ```
 
