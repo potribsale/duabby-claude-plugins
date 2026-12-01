@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "duabby-pro": {
+      "type": "http",
+      "url": "https://pro.duabby.com/mcp"
+    }
+  }
+}

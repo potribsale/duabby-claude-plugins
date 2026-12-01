@@ -1,0 +1,45 @@
+# dUAbby — Claude Code marketplace
+
+One plugin: **duabby-pro** (`plugins/duabby-pro`).
+
+# dUAbby Pro for Claude Code
+
+Ukrainian AI dubbing and text-to-speech from [dUAbby Pro](https://pro.duabby.com), right in Claude Code.
+
+- **Dub a video** into Ukrainian from Chinese, English, Japanese, French or Spanish — translation with plot context, emotional voices, optionally every character in their actor's own voice (dUAbby Act).
+- **Voice Ukrainian text** — narration, ads, podcasts, lessons — with stress marks and emotions.
+- **Prices first.** Every paid action shows its price in credits and runs only after you confirm it.
+
+## Install
+
+```
+/plugin marketplace add <marketplace source>
+/plugin install duabby-pro@duabby
+```
+
+On first use Claude Code opens a dUAbby Pro sign-in in your browser. Sign in, approve access — done. You can revoke access any time in **Settings → AI assistants (MCP connector)** on pro.duabby.com.
+
+Without the browser sign-in (CI, servers): create an API key in Settings and add the server yourself:
+
+```
+claude mcp add --transport http duabby-pro https://pro.duabby.com/mcp --header "Authorization: Bearer dpro_…"
+```
+
+## What it adds
+
+| | |
+|---|---|
+| MCP server `duabby-pro` | `https://pro.duabby.com/mcp` — tools `balance`, `list_voices`, `estimate_price`, `import_video`, `create_job`, `tts`, `job_status`, `get_results` |
+| Skill `dub-video` | import by link → price → your yes → dubbing → results |
+| Skill `voice-text` | Ukrainian only, stress marks, voice choice → price → your yes → audio |
+
+Try: *"Dub this into Ukrainian: https://example.com/episode1.mp4 — it's Chinese, here's the TMDB page …"* or *"Read this paragraph aloud with a calm female voice, mp3"*.
+
+## Links
+
+- Pricing: https://pro.duabby.com/pricing
+- API docs: https://pro.duabby.com/docs/api
+- Support: https://pro.duabby.com/faq
+
+- Privacy: https://pro.duabby.com/privacy
+- Terms: https://pro.duabby.com/terms

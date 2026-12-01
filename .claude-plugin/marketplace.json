@@ -1,0 +1,20 @@
+{
+  "name": "duabby",
+  "owner": {
+    "name": "dUAbby",
+    "url": "https://pro.duabby.com"
+  },
+  "metadata": {
+    "description": "dUAbby plugins for Claude Code"
+  },
+  "plugins": [
+    {
+      "name": "duabby-pro",
+      "source": "./plugins/duabby-pro",
+      "description": "Ukrainian AI dubbing and text-to-speech from dUAbby Pro: translate and voice videos, voice any Ukrainian text, check stress — prices shown before anything is spent.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": ["dubbing", "ukrainian", "tts", "voice-over", "translation", "video"]
+    }
+  ]
+}
