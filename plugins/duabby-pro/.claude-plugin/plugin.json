@@ -7,7 +7,7 @@
     "name": "dUAbby",
     "url": "https://pro.duabby.com"
   },
-  "homepage": "https://pro.duabby.com/docs/api",
+  "homepage": "https://pro.duabby.com",
   "keywords": [
     "dubbing",
     "ukrainian",
@@ -21,5 +21,8 @@
   "icon": ".claude-plugin/icon.png",
   "privacyPolicyUrl": "https://pro.duabby.com/privacy",
   "termsOfServiceUrl": "https://pro.duabby.com/terms",
-  "repository": "https://github.com/potribsale/duabby-claude-plugins"
+  "repository": "https://github.com/potribsale/duabby-claude-plugins",
+  "displayName": "dUAbby Pro",
+  "supportUrl": "https://pro.duabby.com/faq",
+  "documentationUrl": "https://pro.duabby.com/docs/api"
 }
