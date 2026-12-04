@@ -11,10 +11,10 @@
     {
       "name": "duabby-pro",
       "source": "./plugins/duabby-pro",
-      "description": "Ukrainian AI dubbing and text-to-speech from dUAbby Pro: translate and voice videos, voice any Ukrainian text, check stress — prices shown before anything is spent.",
-      "version": "1.0.0",
+      "description": "AI dubbing and text-to-speech from dUAbby Pro in Ukrainian, English, Spanish, French, Chinese and Japanese: translate and voice videos, voice any text with emotional voices, check Ukrainian stress — prices shown before anything is spent.",
+      "version": "1.1.0",
       "category": "productivity",
-      "keywords": ["dubbing", "ukrainian", "tts", "voice-over", "translation", "video"]
+      "keywords": ["dubbing", "ukrainian", "tts", "voice-over", "translation", "video", "multilingual", "english", "spanish", "french", "chinese", "japanese"]
     }
   ]
 }
