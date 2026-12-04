@@ -43,3 +43,12 @@ Try: *"Dub this into Ukrainian: https://example.com/episode1.mp4 — it's Chines
 
 - Privacy: https://pro.duabby.com/privacy
 - Terms: https://pro.duabby.com/terms
+
+## Checks
+
+Every push to `main` and every pull request runs [`.github/workflows/validate.yml`](.github/workflows/validate.yml):
+
+- `scripts/validate_plugins.py` checks that all JSON files parse, that `marketplace.json` entries match each plugin's `plugin.json` (name, version, description), that `.mcp.json` servers are well formed, and that every `SKILL.md` has frontmatter with a `name` equal to its folder and a non-empty `description`.
+- `claude plugin validate --strict` runs Claude Code's own manifest checks on the marketplace and on each plugin.
+
+Run the same locally with `pip install pyyaml && python3 scripts/validate_plugins.py`.
