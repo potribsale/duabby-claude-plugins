@@ -1,6 +1,7 @@
 ---
 name: voice-text
 description: Voice text with an emotional dUAbby Pro voice (MP3 or WAV) in Ukrainian, English, Spanish, French, Chinese or Japanese, translating it first if needed — narration, ads, podcasts, audiobooks, lessons. Use when the user asks to voice, read aloud, narrate or make audio from a text in one of these languages, choose a voice, or asks how much voicing a text costs.
+allowed-tools: Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/duabby_dict.py" *)
 ---
 
 # Voicing text with dUAbby Pro
@@ -15,13 +16,18 @@ All actions go through the `duabby-pro` MCP server tools. The first call opens a
    - Cyrillic text with a non-Ukrainian target and no `translate_from` is rejected (`text_language_mismatch`).
    - Without `translate_from`, a Ukrainian target accepts only Ukrainian text (single foreign names are fine).
 3. **Voice.** If the user named a voice or wants to choose, call `list_voices` (`name` to search, `gender`, `only_allowed: true` for voices on their plan) and pass the visible name as `voice`. The same voice speaks all six languages. Without `voice` the user's default voice is used.
-4. **Pronunciation.**
-   - **Ukrainian:** in ambiguous words put `+` right after the stressed vowel: `за+мок` (castle) vs `замо+к` (lock), `па+ра`, `доро+га`. Mark names and rare words too. After voicing, the result includes a stress report — use the `check-stress` skill to review flagged words and re-voice only the fixed sentences.
+4. **Pronunciation dictionary (Ukrainian voice).** Look for `duabby-dictionaries/*.md` in the working folder (and next to the source files). If the text belongs to a series or project that has one, apply it — `_common.md` first, then the series file:
+   ```
+   python3 "${CLAUDE_PLUGIN_ROOT}/scripts/duabby_dict.py" apply duabby-dictionaries/_common.md duabby-dictionaries/<series>.md --in text.txt --out text.marked.txt
+   ```
+   Voice the `--out` text. Resolve the homographs the report lists by context. Tell the user in one line how many dictionary words were applied. For `sentences`, apply it to each sentence's `text` (one sentence per line in the input file keeps the order). If the text is going to be translated (`translate_from`), the server translates after you, so the dictionary can't reach the result: instead translate it yourself using the dictionary's spellings, show the translation, apply the dictionary and voice it without `translate_from`. Full format: the `pronunciation-dictionary` skill.
+5. **Pronunciation.**
+   - **Ukrainian:** in ambiguous words put `+` right after the stressed vowel: `за+мок` (castle) vs `замо+к` (lock), `па+ра`, `доро+га`. Mark names and rare words too. After voicing, the result includes a stress report — use the `check-stress` skill to review flagged words and re-voice only the fixed sentences, and offer to add the fixes to the series dictionary so the next episode gets them right.
    - **English, Spanish, French:** no `+` marks. Write numbers, dates, abbreviations and units the way they should be read when it matters (`2024` → "twenty twenty-four", `Dr.` → "Doctor"). Spanish and French keep their accents (`á`, `é`, `ç`…); don't strip them.
    - **Chinese:** Simplified or Traditional characters, no pinyin, no `+`. Use Chinese punctuation (`，。！？`) — it drives the pauses. For a polyphonic character in a name, rephrase or tell the user it may be misread.
    - **Japanese:** normal kanji/kana text, no `+`, no romaji. Write rare names or ambiguous readings in kana (e.g. `日本` → `にほん` / `にっぽん` as intended). Use `、。` for pauses.
    - Don't mix scripts within a sentence beyond names and brands.
-5. **Delivery — only if the user asked.** Emotions, style (`hushed`, `shouting`, `singing`), pitch, speed and sound cues (`[[sound:laughter]]`) go in `sentences[].delivery` or inline cues. Pauses: `[[pause]]`, `[[long_pause]]`; an empty line starts a new paragraph. They work the same in every language. Don't add effects nobody asked for.
+6. **Delivery — only if the user asked.** Emotions, style (`hushed`, `shouting`, `singing`), pitch, speed and sound cues (`[[sound:laughter]]`) go in `sentences[].delivery` or inline cues. Pauses: `[[pause]]`, `[[long_pause]]`; an empty line starts a new paragraph. They work the same in every language. Don't add effects nobody asked for.
 
 ## Price, consent, voicing
 
