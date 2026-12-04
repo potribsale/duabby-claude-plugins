@@ -32,6 +32,7 @@ claude mcp add --transport http duabby-pro https://pro.duabby.com/mcp --header "
 | MCP server `duabby-pro` | `https://pro.duabby.com/mcp` — tools `balance`, `list_voices`, `estimate_price`, `import_video`, `create_job`, `tts`, `job_status`, `get_results` |
 | Skill `dub-video` | import by link → target language → price → your yes → dubbing → results |
 | Skill `voice-text` | voice language (+ translation if needed), pronunciation rules per language, voice choice → price → your yes → audio |
+| Skill `check-stress` | stress report → verdict per word → `+` fixes → price → your yes → only changed sentences re-voiced |
 
 Try: *"Dub this into Ukrainian: https://example.com/episode1.mp4 — it's Chinese, here's the TMDB page …"* or *"Read this paragraph aloud with a calm female voice, mp3"* or *"Make a Japanese voice-over of this Ukrainian text"*.
 

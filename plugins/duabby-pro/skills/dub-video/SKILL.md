@@ -30,7 +30,7 @@ All actions go through the `duabby-pro` MCP server tools. The first call opens a
 3. **Price first.** Call `estimate_price(kind="video", import_id=…)` with exactly the options you will use. The price does not depend on the target language. Show the user the `credits` (and `promo`, if present), the target language you will dub into, and the balance from `balance` if useful. Ask for explicit consent to that price.
 4. **Start only after a clear yes.** Call `create_job` with the same options plus `source_language` and `target_language`, `expected_credits` = the price the user agreed to, and `user_confirmed: true`. Never set `user_confirmed` on your own judgment. If the server answers `quote_stale`, show the new price and ask again.
 5. **Follow up.** Dubbing takes from minutes to hours depending on length and queue. Check `job_status(id=j_…)` occasionally or when the user asks. The user also gets an email when it's done.
-6. **Results.** `get_results(id=j_…)` returns the dubbed video and subtitles (in the target and the source language). Give the user the links. For a Ukrainian dub, check the `stress` report and offer to fix flagged words. Corrections are made in the editor at https://pro.duabby.com/app.
+6. **Results.** `get_results(id=j_…)` returns the dubbed video and subtitles (in the target and the source language). Give the user the links. For a Ukrainian dub, its `stress` report lists lines with doubtful stress — review them with the `check-stress` skill. Corrections are made in the editor at https://pro.duabby.com/app.
 
 ## Rules
 
