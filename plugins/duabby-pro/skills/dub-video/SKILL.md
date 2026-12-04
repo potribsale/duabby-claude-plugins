@@ -45,5 +45,6 @@ All actions go through the `duabby-pro` MCP server tools. The first call opens a
 - `create_job` and `tts` spend credits. Never call them without an `estimate_price` for the same input and the user's explicit consent in this conversation.
 - Say the target language out loud before asking for consent, so the user can't approve a dub into the wrong language.
 - One job = one target language. For several languages, start one job per language, each with its own price and consent.
+- `create_job` for an upload that already has a job returns that existing job instead of starting a new one. After every `create_job`, check that the returned job's `target_language` (and options) are the ones the user agreed to; if it is an older job in another language, tell the user and don't report it as the new dub.
 - Not enough credits → tell the user and point to https://pro.duabby.com/app/billing. Do not try to work around it.
 - Errors come with `reason` and `hint` — follow the hint, and quote it to the user if it needs their action.

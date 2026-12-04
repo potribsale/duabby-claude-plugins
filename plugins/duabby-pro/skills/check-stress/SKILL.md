@@ -24,7 +24,7 @@ Stress marks and the stress report are for Ukrainian voice-overs only (`target_l
    - `status: "uncertain"` — the audio was checked and the voice was **heard** stressing the word differently from `expected`. `certain: true` means the service is sure about what it heard. These are the main suspects.
    - `status: "guess"` — not heard in the audio (`heard: null`); only a dictionary guess. Mention it only if the word is a homograph (за́мок/замо́к), a name, a foreign or rare word.
    - `issues` counts the `uncertain` words; `items` can hold more (the `guess` ones).
-   - `checked: false` or `error` set (for example `stress_check_failed`) — the check did not run. Say so, and offer to read the text yourself for homographs, names and rare words instead.
+   - `checked: false` or `error` set (for example `stress_check_failed`) — the check did not run. Say so, and offer to read the text yourself for homographs, names and rare words instead. A common cause of `stress_check_failed` is a text that was not Ukrainian (for example English sent to a Ukrainian voice without `translate_from`): if so, tell the user the audio is a Ukrainian voice reading foreign text and offer a proper re-voicing with `translate_from` (new price, new consent).
    - `items` empty and `passed: true` — nothing to fix. Tell the user in one line and stop.
 
 ## 2. Decide for each word — don't trust `expected` blindly
