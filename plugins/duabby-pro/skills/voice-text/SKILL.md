@@ -1,28 +1,38 @@
 ---
 name: voice-text
-description: Voice Ukrainian text with an emotional dUAbby Pro voice (MP3 or WAV) — narration, ads, podcasts, audiobooks, lessons. Use when the user asks to voice, read aloud, narrate or make audio from a Ukrainian text, choose a Ukrainian voice, or asks how much voicing a text costs.
+description: Voice text with an emotional dUAbby Pro voice (MP3 or WAV) in Ukrainian, English, Spanish, French, Chinese or Japanese, translating it first if needed — narration, ads, podcasts, audiobooks, lessons. Use when the user asks to voice, read aloud, narrate or make audio from a text in one of these languages, choose a voice, or asks how much voicing a text costs.
 ---
 
-# Voicing Ukrainian text with dUAbby Pro
+# Voicing text with dUAbby Pro
 
 All actions go through the `duabby-pro` MCP server tools. The first call opens a dUAbby Pro sign-in in the browser (OAuth); the user signs in once and approves access.
 
 ## Before the price
 
-1. **Ukrainian only.** Text in Chinese/Japanese/Korean script is refused (`unsupported_language`). If the source is in another language, translate it into Ukrainian first, show the translation, and voice that. Single foreign names inside Ukrainian text are fine.
-2. **Voice.** If the user named a voice or wants to choose, call `list_voices` (`name` to search, `only_allowed: true` for voices on their plan) and pass the visible name as `voice`. Without `voice` the user's default voice is used.
-3. **Stress marks.** In ambiguous words put `+` right after the stressed vowel: `за+мок` (castle) vs `замо+к` (lock), `па+ра`, `доро+га`. Mark names and rare words too. After voicing, the result includes a stress report — mention words it flags.
-4. **Delivery — only if the user asked.** Emotions, style (`hushed`, `shouting`…), and sound cues (`[[sound:laughter]]`) go in `sentences[].delivery` or inline cues. Pauses: `[[pause]]`, `[[long_pause]]`; an empty line starts a new paragraph. Don't add effects nobody asked for.
+1. **Voice language.** `target_language`: `uk` Ukrainian (default), `en` English, `es` Spanish, `fr` French, `zh` Chinese, `ja` Japanese. Same voices and same price in every language. Take it from the request; if none is named and the text is Ukrainian, voice it in Ukrainian.
+2. **Text in another language → `translate_from`.** If the text is not in the voice language, don't translate it yourself: pass `translate_from` = the text's language code (`uk`, `en`, `ko`, …) or `auto`, and dUAbby translates it first. The translation is included in the price, counted from the user's text. `get_results` returns the translation in `translation`; show it to the user.
+   - Text already in the voice language → omit `translate_from`.
+   - Cyrillic text with a non-Ukrainian target and no `translate_from` is rejected (`text_language_mismatch`).
+   - Without `translate_from`, a Ukrainian target accepts only Ukrainian text (single foreign names are fine).
+3. **Voice.** If the user named a voice or wants to choose, call `list_voices` (`name` to search, `gender`, `only_allowed: true` for voices on their plan) and pass the visible name as `voice`. The same voice speaks all six languages. Without `voice` the user's default voice is used.
+4. **Pronunciation.**
+   - **Ukrainian:** in ambiguous words put `+` right after the stressed vowel: `за+мок` (castle) vs `замо+к` (lock), `па+ра`, `доро+га`. Mark names and rare words too. After voicing, the result includes a stress report — mention words it flags.
+   - **English, Spanish, French:** no `+` marks. Write numbers, dates, abbreviations and units the way they should be read when it matters (`2024` → "twenty twenty-four", `Dr.` → "Doctor"). Spanish and French keep their accents (`á`, `é`, `ç`…); don't strip them.
+   - **Chinese:** Simplified or Traditional characters, no pinyin, no `+`. Use Chinese punctuation (`，。！？`) — it drives the pauses. For a polyphonic character in a name, rephrase or tell the user it may be misread.
+   - **Japanese:** normal kanji/kana text, no `+`, no romaji. Write rare names or ambiguous readings in kana (e.g. `日本` → `にほん` / `にっぽん` as intended). Use `、。` for pauses.
+   - Don't mix scripts within a sentence beyond names and brands.
+5. **Delivery — only if the user asked.** Emotions, style (`hushed`, `shouting`, `singing`), pitch, speed and sound cues (`[[sound:laughter]]`) go in `sentences[].delivery` or inline cues. Pauses: `[[pause]]`, `[[long_pause]]`; an empty line starts a new paragraph. They work the same in every language. Don't add effects nobody asked for.
 
 ## Price, consent, voicing
 
-1. `estimate_price(kind="tts", text=…, voice=…)` with exactly the text and voice you will use. Show `credits` (and `promo`, if present) and ask for explicit consent.
-2. After a clear yes: `tts` with the same `text`/`sentences` and `voice`, `format` (`mp3` default or `wav`), `expected_credits` = agreed price, `user_confirmed: true`, and a `request_id` you make up (8–100 letters, digits, `_` or `-`; a retry with the same `request_id` never charges twice).
+1. `estimate_price(kind="tts", text=…, voice=…, target_language=…, translate_from=…)` with exactly the text, voice and language options you will use. Show `credits` (and `promo`, if present), say which language it will be voiced in (and that it will be translated from which language, if so), and ask for explicit consent.
+2. After a clear yes: `tts` with the same `text`/`sentences`, `voice`, `target_language`, `translate_from`, `format` (`mp3` default or `wav`), `expected_credits` = agreed price, `user_confirmed: true`, and a `request_id` you make up (8–100 letters, digits, `_` or `-`; a retry with the same `request_id` never charges twice). If the server answers `quote_stale`, show the new price and ask again.
 3. Poll `job_status(id=tts_…)` every 15–30 s. If it shows `waiting` (voices busy), tell the user it is queued; it starts on its own, and if it can't start within an hour it fails with the credits returned.
-4. `get_results(id=tts_…)` gives the audio link. To fix a few sentences later, voice the edited text with `based_on` = previous `tts_…` id: unchanged sentences reuse their audio and cost nothing.
+4. `get_results(id=tts_…)` gives the audio link (and `translation`, if it was translated; a long one comes shortened with `translation_truncated: true` — point to `editor_url`). To fix a few sentences later, voice the edited text with `based_on` = previous `tts_…` id, the same voice and `target_language`, sentences already in that language and no `translate_from`: unchanged sentences reuse their audio and cost nothing.
 
 ## Rules
 
-- `tts` spends credits: never call it without an `estimate_price` for the same text and the user's explicit consent in this conversation. Never set `user_confirmed` on your own.
+- `tts` spends credits: never call it without an `estimate_price` for the same text, voice and language options and the user's explicit consent in this conversation. Never set `user_confirmed` on your own.
+- One call = one voice language. For several languages, price and voice each separately.
 - Up to 50 000 characters per call; split longer texts by chapters and price each.
 - Not enough credits → https://pro.duabby.com/app/billing.

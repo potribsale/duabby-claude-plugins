@@ -1,9 +1,9 @@
 # dUAbby Pro for Claude Code
 
-Ukrainian AI dubbing and text-to-speech from [dUAbby Pro](https://pro.duabby.com), right in Claude Code.
+AI dubbing and text-to-speech from [dUAbby Pro](https://pro.duabby.com) in six languages — Ukrainian, English, Spanish, French, Chinese and Japanese — right in Claude Code.
 
-- **Dub a video** into Ukrainian from Chinese, English, Japanese, French or Spanish — translation with plot context, emotional voices, optionally every character in their actor's own voice (dUAbby Act).
-- **Voice Ukrainian text** — narration, ads, podcasts, lessons — with stress marks and emotions.
+- **Dub a video** into Ukrainian, English, Spanish, French, Chinese or Japanese (best from Chinese, English, Japanese, French or Spanish sources) — translation with plot context, emotional voices, optionally every character in their actor's own voice (dUAbby Act).
+- **Voice text** in any of the six languages — narration, ads, podcasts, lessons — with emotions; text in another language is translated first. Ukrainian gets stress marks and a stress check.
 - **Prices first.** Every paid action shows its price in credits and runs only after you confirm it.
 
 ## Install
@@ -26,10 +26,10 @@ claude mcp add --transport http duabby-pro https://pro.duabby.com/mcp --header "
 | | |
 |---|---|
 | MCP server `duabby-pro` | `https://pro.duabby.com/mcp` — tools `balance`, `list_voices`, `estimate_price`, `import_video`, `create_job`, `tts`, `job_status`, `get_results` |
-| Skill `dub-video` | import by link → price → your yes → dubbing → results |
-| Skill `voice-text` | Ukrainian only, stress marks, voice choice → price → your yes → audio |
+| Skill `dub-video` | import by link → target language → price → your yes → dubbing → results |
+| Skill `voice-text` | voice language (+ translation if needed), pronunciation rules per language, voice choice → price → your yes → audio |
 
-Try: *"Dub this into Ukrainian: https://example.com/episode1.mp4 — it's Chinese, here's the TMDB page …"* or *"Read this paragraph aloud with a calm female voice, mp3"*.
+Try: *"Dub this into Ukrainian: https://example.com/episode1.mp4 — it's Chinese, here's the TMDB page …"* or *"Read this paragraph aloud with a calm female voice, mp3"* or *"Make a Japanese voice-over of this Ukrainian text"*.
 
 ## Links
 

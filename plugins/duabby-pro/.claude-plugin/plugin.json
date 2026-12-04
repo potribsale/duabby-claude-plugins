@@ -1,8 +1,8 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "duabby-pro",
-  "version": "1.0.0",
-  "description": "Ukrainian AI dubbing and text-to-speech from dUAbby Pro: translate and voice videos, voice any Ukrainian text, check stress — prices shown before anything is spent.",
+  "version": "1.1.0",
+  "description": "AI dubbing and text-to-speech from dUAbby Pro in Ukrainian, English, Spanish, French, Chinese and Japanese: translate and voice videos, voice any text with emotional voices, check Ukrainian stress — prices shown before anything is spent.",
   "author": {
     "name": "dUAbby",
     "url": "https://pro.duabby.com"
@@ -15,7 +15,13 @@
     "voice-over",
     "translation",
     "video",
-    "mcp"
+    "mcp",
+    "multilingual",
+    "english",
+    "spanish",
+    "french",
+    "chinese",
+    "japanese"
   ],
   "license": "MIT",
   "icon": ".claude-plugin/icon.png",
