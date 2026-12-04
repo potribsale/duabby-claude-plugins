@@ -16,7 +16,7 @@ All actions go through the `duabby-pro` MCP server tools. The first call opens a
    - Without `translate_from`, a Ukrainian target accepts only Ukrainian text (single foreign names are fine).
 3. **Voice.** If the user named a voice or wants to choose, call `list_voices` (`name` to search, `gender`, `only_allowed: true` for voices on their plan) and pass the visible name as `voice`. The same voice speaks all six languages. Without `voice` the user's default voice is used.
 4. **Pronunciation.**
-   - **Ukrainian:** in ambiguous words put `+` right after the stressed vowel: `за+мок` (castle) vs `замо+к` (lock), `па+ра`, `доро+га`. Mark names and rare words too. After voicing, the result includes a stress report — mention words it flags.
+   - **Ukrainian:** in ambiguous words put `+` right after the stressed vowel: `за+мок` (castle) vs `замо+к` (lock), `па+ра`, `доро+га`. Mark names and rare words too. After voicing, the result includes a stress report — use the `check-stress` skill to review flagged words and re-voice only the fixed sentences.
    - **English, Spanish, French:** no `+` marks. Write numbers, dates, abbreviations and units the way they should be read when it matters (`2024` → "twenty twenty-four", `Dr.` → "Doctor"). Spanish and French keep their accents (`á`, `é`, `ç`…); don't strip them.
    - **Chinese:** Simplified or Traditional characters, no pinyin, no `+`. Use Chinese punctuation (`，。！？`) — it drives the pauses. For a polyphonic character in a name, rephrase or tell the user it may be misread.
    - **Japanese:** normal kanji/kana text, no `+`, no romaji. Write rare names or ambiguous readings in kana (e.g. `日本` → `にほん` / `にっぽん` as intended). Use `、。` for pauses.
