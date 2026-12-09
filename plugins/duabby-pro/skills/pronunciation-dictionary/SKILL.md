@@ -64,7 +64,7 @@ Prints the JSON rows (`spelling`, `pronunciation`, `original`, `note`) for the `
 - **Text:** the server applies the dictionary before voicing and returns `dictionary_report` (applied, case forms, homographs left for you, words that already had `+`).
 - **Video:** rows with **Оригінал** keep names consistent in the translation; rows with a `+` stress set the stress in a Ukrainian dub. Homographs and respellings are not applied to a video — `dictionary_usage.ignored` lists them; fix those lines in the editor.
 - Server limits (`check` enforces them): up to 500 rows, 80 characters per cell (200 in the note), no `= # | [ ]` in the first three columns, a respelling at most 3× (or +40 characters) longer than the spelling.
-- The dictionary is not stored in the user's account: send it with every job. Its words also join dUAbby's shared pronunciation dictionary and may be applied to other videos and voice-overs — keep private or confidential terms out of it.
+- The dictionary is not stored in the user's account: send it with every job. Usable rows of an accepted job also feed dUAbby's shared pronunciation dictionary: stressed proper names (every stressed word capitalised) at once, common words, names with **Оригінал** and Chinese/Japanese rows after dUAbby's review; notes are never shared. Shared rows may be applied to other customers' videos, and shared names and stresses may appear in the user's video — a row of their own dictionary always wins. So keep private or confidential terms out of the dictionary.
 
 ## Applying it locally (preview)
 
