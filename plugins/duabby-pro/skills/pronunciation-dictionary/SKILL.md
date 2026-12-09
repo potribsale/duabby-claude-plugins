@@ -6,7 +6,7 @@ allowed-tools: Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/duabby_dict.py" *)
 
 # Pronunciation dictionary for a series or project
 
-One dictionary per series (or project) keeps names, places and tricky words read the same way in every episode. The `voice-text` and `dub-video` skills look for it automatically before voicing.
+One dictionary per series (or project) keeps names, places and tricky words read the same way in every episode. The `voice-text` and `dub-video` skills look for it automatically and send it to dUAbby Pro with the job.
 
 ## Where it lives
 
@@ -53,13 +53,26 @@ official_url: https://www.themoviedb.org/tv/…
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/duabby_dict.py" check duabby-dictionaries/_common.md duabby-dictionaries/<series>.md
 ```
 
-## Applying it (used by voice-text and dub-video)
+## Sending it to dUAbby Pro (used by voice-text and dub-video)
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/duabby_dict.py" rows duabby-dictionaries/_common.md duabby-dictionaries/<series>.md
+```
+
+Prints the JSON rows (`spelling`, `pronunciation`, `original`, `note`) for the `dictionary` field of `estimate_price`, `tts` and `create_job`. Common first, series last: on the server a later row with the same spelling replaces the earlier one **entirely** (an empty **Вимова** or **Оригінал** in the series file cancels the common one — repeat them if you only want to change the note).
+
+- **Text:** the server applies the dictionary before voicing and returns `dictionary_report` (applied, case forms, homographs left for you, words that already had `+`).
+- **Video:** rows with **Оригінал** keep names consistent in the translation; rows with a `+` stress set the stress in a Ukrainian dub. Homographs and respellings are not applied to a video — `dictionary_usage.ignored` lists them; fix those lines in the editor.
+- Server limits (`check` enforces them): up to 500 rows, 80 characters per cell (200 in the note), no `= # | [ ]` in the first three columns, a respelling at most 3× (or +40 characters) longer than the spelling.
+- The dictionary is not stored in the user's account: send it with every job. Its words also join dUAbby's shared pronunciation dictionary and may be applied to other videos and voice-overs — keep private or confidential terms out of it.
+
+## Applying it locally (preview)
 
 ```
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/duabby_dict.py" apply duabby-dictionaries/_common.md duabby-dictionaries/<series>.md --in text.txt --out text.marked.txt
 ```
 
-The text with stress marks goes to `--out`, the report to stderr:
+The same rules as on the server, without sending anything. The text with stress marks goes to `--out`, the report to stderr:
 - *Застосовано* — exact matches, done.
 - *Відмінкові форми* — case forms (Ве+я, Се+ула) marked by the stem; glance at them.
 - *Омографи* — not changed: read the context, put `+` yourself, and mention the choice to the user if it is not obvious.

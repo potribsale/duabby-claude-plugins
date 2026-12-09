@@ -14,6 +14,11 @@ A dictionary is a Markdown file with a table (see skills/pronunciation-dictionar
 Usage:
     duabby_dict.py check DICT.md [DICT.md ...]
     duabby_dict.py apply DICT.md [DICT.md ...] [--in FILE] [--out FILE] [--report FILE]
+    duabby_dict.py rows DICT.md [DICT.md ...] [--out FILE]
+
+`rows` prints the dictionaries as the JSON array the dUAbby Pro server takes in
+the `dictionary` field of estimate_price, tts and create_job (common first,
+series last: the server lets a later row replace an earlier one entirely).
 
 `apply` reads the text (stdin by default), writes the text with the dictionary
 applied (stdout by default) and a report in Ukrainian (stderr by default).
@@ -21,6 +26,7 @@ Later dictionaries override earlier ones (common first, series last).
 Standard library only.
 """
 import argparse
+import json
 import re
 import sys
 
@@ -35,6 +41,10 @@ ENDINGS = {
 CUE_RE = re.compile(r"\[\[.*?\]\]")
 WORD_RE = re.compile(r"[\w'’ʼ+\-]+", re.UNICODE)
 HEADER_WORDS = {"написання", "term", "spelling", "слово"}
+# Limits of the dUAbby Pro server (the `dictionary` field): a file that passes
+# `check` is accepted there.
+MAX_ROWS, MAX_CELL, MAX_NOTE = 500, 80, 200
+FORBIDDEN = set("=#|[]")
 
 
 class Entry:
@@ -93,6 +103,16 @@ def check(entries):
         if key in seen and seen[key].say != e.say and seen[key].origin == e.origin:
             problems.append(f"{where}: «{e.term}» уже є в рядку {seen[key].line} з іншою вимовою")
         seen[key] = e
+        for name, cell, limit in (("Написання", e.term, MAX_CELL), ("Вимова", e.say, MAX_CELL),
+                                  ("Оригінал", e.source, MAX_CELL), ("Примітка", e.note, MAX_NOTE)):
+            if len(cell) > limit:
+                problems.append(f"{where}: «{name}» довша за {limit} знаків — сервер не прийме")
+            if name != "Примітка" and FORBIDDEN & set(cell):
+                problems.append(f"{where}: у «{name}» є знак із «= # | [ ]» — сервер не прийме")
+        if not (e.homograph or e.spelling_only):
+            grow = max(3 * len(e.term), len(e.term) + 40)
+            if len(strip_marks(e.say)) > grow:
+                problems.append(f"{where}: вимова «{e.term}» довша за дозволене ({grow} знаків) — сервер не прийме")
         if e.homograph or e.spelling_only:
             if e.homograph and not e.note:
                 problems.append(f"{where}: омограф «{e.term}» без примітки — допиши варіанти наголосу")
@@ -106,7 +126,24 @@ def check(entries):
                     problems.append(f"{where}: «+» у «{word}» стоїть не після голосної")
         if "+" in e.term:
             problems.append(f"{where}: у стовпці «Написання» не має бути «+» — наголос пиши у «Вимові»")
+    if len(entries) > MAX_ROWS:
+        problems.append(f"рядків {len(entries)} — сервер приймає до {MAX_ROWS} (разом зі спільним словником)")
     return problems
+
+
+def server_rows(entries):
+    """Rows for the server's `dictionary` field, in file order (a later row replaces an earlier one there)."""
+    rows = []
+    for e in entries:
+        row = {"spelling": e.term}
+        if e.say:
+            row["pronunciation"] = e.say
+        if e.source:
+            row["original"] = e.source
+        if e.note:
+            row["note"] = e.note
+        rows.append(row)
+    return rows
 
 
 class Rule:
@@ -254,6 +291,9 @@ def main(argv=None):
     a.add_argument("--in", dest="inp")
     a.add_argument("--out")
     a.add_argument("--report")
+    r = sub.add_parser("rows")
+    r.add_argument("dicts", nargs="+")
+    r.add_argument("--out")
     args = p.parse_args(argv)
 
     entries = []
@@ -267,6 +307,15 @@ def main(argv=None):
             print(pr)
         print("OK" if not problems else f"Проблем: {len(problems)}")
         return 1 if problems else 0
+
+    if args.cmd == "rows":
+        data = json.dumps(server_rows(entries), ensure_ascii=False, indent=1)
+        if args.out:
+            with open(args.out, "w", encoding="utf-8") as f:
+                f.write(data + "\n")
+        else:
+            print(data)
+        return 0
 
     text = open(args.inp, encoding="utf-8").read() if args.inp else sys.stdin.read()
     result, report = apply(text, entries)

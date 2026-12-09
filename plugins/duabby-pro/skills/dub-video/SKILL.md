@@ -28,16 +28,22 @@ All actions go through the `duabby-pro` MCP server tools. The first call opens a
      - `official_url` — TMDB or IMDb page of the film/series: gives real names, genders and cast. Recommend it for films and series.
      - `fragment: {start, duration}` — translate only part of the video (seconds, duration ≥ 5); priced by the fragment.
      - `asr_engine: "anime"` — for Japanese anime (Japanese source only).
-3. **Series dictionary (Ukrainian dub).** Look for `duabby-dictionaries/<series>.md` in the working folder or next to the episodes (see the `pronunciation-dictionary` skill). If there is one:
+3. **Series dictionary.** Look for `duabby-dictionaries/<series>.md` in the working folder or next to the episodes (see the `pronunciation-dictionary` skill). If there is one:
    - take `official_url` from its front matter unless the user gave another one;
-   - run `duabby_dict.py check` on it and fix problems before the job starts;
-   - the dubbing job does not take a dictionary yet, so it is used after the job (step 7). Say so in one line if the user expects otherwise.
+   - run `duabby_dict.py check` on it (with `_common.md` first, if there is one) and fix problems before the job starts;
+   - turn it into rows for the server and pass them as `dictionary` to `estimate_price` and `create_job`:
+     ```
+     python3 "${CLAUDE_PLUGIN_ROOT}/scripts/duabby_dict.py" rows duabby-dictionaries/_common.md duabby-dictionaries/<series>.md
+     ```
+   - what the dubbing engine takes from it: rows with **Оригінал** keep the names spelled the same in the translation (any target language), and for a Ukrainian dub rows with a `+` stress are read with that stress. Homographs (`?`) and respellings are **not** applied to a video — they stay for the editor (step 7). The estimate tells exactly what will be used (`dictionary_usage`: `glossary`, `stress`, `ignored` with a reason) — say it to the user in one line.
+   - words sent in a dictionary also join dUAbby's shared pronunciation dictionary and may be applied to other videos: don't send private or confidential terms; tell the user once.
    No dictionary and this is a series → offer once to start one from the TMDB/IMDb page; don't block the job on it.
-4. **Price first.** Call `estimate_price(kind="video", import_id=…)` with exactly the options you will use. The price does not depend on the target language. Show the user the `credits` (and `promo`, if present), the target language you will dub into, and the balance from `balance` if useful. Ask for explicit consent to that price.
-5. **Start only after a clear yes.** Call `create_job` with the same options plus `source_language` and `target_language`, `expected_credits` = the price the user agreed to, and `user_confirmed: true`. Never set `user_confirmed` on your own judgment. If the server answers `quote_stale`, show the new price and ask again.
+4. **Price first.** Call `estimate_price(kind="video", import_id=…)` with exactly the options you will use (including `dictionary` and `target_language` — the dictionary does not change the price, and a broken row is reported here, before the user confirms). The price does not depend on the target language. Show the user the `credits` (and `promo`, if present), the target language you will dub into, and the balance from `balance` if useful. Ask for explicit consent to that price.
+5. **Start only after a clear yes.** Call `create_job` with the same options (the same `dictionary` rows) plus `source_language` and `target_language`, `expected_credits` = the price the user agreed to, and `user_confirmed: true`. Never set `user_confirmed` on your own judgment. If the server answers `quote_stale`, show the new price and ask again.
 6. **Follow up.** Dubbing takes from minutes to hours depending on length and queue. Check `job_status(id=j_…)` occasionally or when the user asks. The user also gets an email when it's done.
 7. **Results.** `get_results(id=j_…)` returns the dubbed video and subtitles (in the target and the source language). Give the user the links. For a Ukrainian dub, its `stress` report lists lines with doubtful stress — review them with the `check-stress` skill. Corrections are made in the editor at https://pro.duabby.com/app.
-   - With a series dictionary: compare the `stress` report and, if you can read the Ukrainian subtitles, the names in them with the dictionary. List for the user, by timecode where you have it, each line where a dictionary name is spelled differently or a flagged word has a dictionary stress, with the exact fix to type in the editor (word with `+`).
+   - With a series dictionary: check `dictionary_confirmed` in the result. `true` — the engine took it (`dictionary_usage` says what). `false` — the video was dubbed without it: tell the user and fall back to the manual check below for every row.
+   - Rows the engine does not apply (homographs, respellings, anything in `dictionary_usage.ignored`): compare the `stress` report and, if you can read the Ukrainian subtitles, the words in them with the dictionary. List for the user, by timecode where you have it, each line that needs a fix, with the exact text to type in the editor (word with `+`).
    - Offer to add new recurring names and the user's corrections to the dictionary, so the next episode starts with them.
 
 ## Rules
